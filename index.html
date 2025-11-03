@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejercicio Interactivo de pH</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-radius: 15px;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .exercise-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .instructions {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .student-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #4facfe;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .exercise-section {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .exercise-section.completed {
+            border-left-color: #27ae60;
+            background: #e8f5e8;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .question {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .options {
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        .option {
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #4facfe;
+            background: #f0f8ff;
+        }
+
+        .option.selected {
+            border-color: #4facfe;
+            background: #e6f3ff;
+        }
+
+        .option.correct {
+            border-color: #27ae60;
+            background: #e8f5e8;
+            color: #27ae60;
+        }
+
+        .option.incorrect {
+            border-color: #e74c3c;
+            background: #ffeaea;
+            color: #e74c3c;
+        }
+
+        .ph-simulator {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .ph-slider-container {
+            margin: 2rem 0;
+        }
+
+        .ph-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #8B0000, #DC143C, #FF6347, #FFA500, #FFD700, #32CD32, #00CED1, #4169E1, #8A2BE2, #000080);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .ph-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #2c3e50;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .ph-display {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 10px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .color-indicator {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 1rem auto;
+            border: 4px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .drag-drop-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .food-items {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .food-item {
+            background: #4facfe;
+            color: white;
+            padding: 0.8rem;
+            margin: 0.5rem 0;
+            border-radius: 8px;
+            cursor: grab;
+            text-align: center;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .food-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .food-item.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .drop-zones {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .drop-zone {
+            min-height: 120px;
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #4facfe;
+            background: #f0f8ff;
+        }
+
+        .drop-zone h4 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #3a8bdb;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .feedback {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-weight: 600;
+        }
+
+        .feedback.correct {
+            background: #e8f5e8;
+            color: #27ae60;
+            border: 2px solid #27ae60;
+        }
+
+        .feedback.incorrect {
+            background: #ffeaea;
+            color: #e74c3c;
+            border: 2px solid #e74c3c;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+            
+            .exercise-title {
+                font-size: 1.8rem;
+            }
+            
+            .drag-drop-area {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="container">
+   <header class="header">
+    <h1 class="exercise-title" id="exercise-title">Ejercicio Interactivo: pH y los Indicadores</h1>
+    <p class="instructions" id="instructions">Completa los siguientes ejercicios para demostrar tu conocimiento sobre el pH, ácidos, bases e indicadores naturales.</p>
+   </header>
+   <section class="student-info">
+    <h3>Información del Estudiante</h3>
+    <div class="input-group"><label for="student-name">Nombre del Estudiante:</label> <input type="text" id="student-name" placeholder="Ingresa tu nombre completo">
+    </div><button class="btn" onclick="startExercise()" id="start-btn">Comenzar Ejercicio</button>
+   </section>
+   <div id="exercise-content" class="hidden"><!-- Ejercicio 1: Preguntas de Opción Múltiple -->
+    <section class="exercise-section" id="exercise-1">
+     <h2 class="section-title">Ejercicio 1: Conceptos Fundamentales</h2>
+     <div class="question">
+      <p class="question-text">1. ¿Qué significa pH?</p>
+      <div class="options">
+       <div class="option" onclick="selectOption(this, 'q1', 'a')">
+        a) Potencial de Hidrógeno
+       </div>
+       <div class="option" onclick="selectOption(this, 'q1', 'b')">
+        b) Presión de Hidrógeno
+       </div>
+       <div class="option" onclick="selectOption(this, 'q1', 'c')">
+        c) Peso de Hidrógeno
+       </div>
+       <div class="option" onclick="selectOption(this, 'q1', 'd')">
+        d) Pureza de Hidrógeno
+       </div>
+      </div>
+     </div>
+     <div class="question">
+      <p class="question-text">2. Una solución con pH = 3 es:</p>
+      <div class="options">
+       <div class="option" onclick="selectOption(this, 'q2', 'a')">
+        a) Básica
+       </div>
+       <div class="option" onclick="selectOption(this, 'q2', 'b')">
+        b) Neutra
+       </div>
+       <div class="option" onclick="selectOption(this, 'q2', 'c')">
+        c) Ácida
+       </div>
+       <div class="option" onclick="selectOption(this, 'q2', 'd')">
+        d) Alcalina
+       </div>
+      </div>
+     </div>
+     <div class="question">
+      <p class="question-text">3. Las antocianinas son:</p>
+      <div class="options">
+       <div class="option" onclick="selectOption(this, 'q3', 'a')">
+        a) Ácidos fuertes
+       </div>
+       <div class="option" onclick="selectOption(this, 'q3', 'b')">
+        b) Indicadores naturales de pH
+       </div>
+       <div class="option" onclick="selectOption(this, 'q3', 'c')">
+        c) Bases fuertes
+       </div>
+       <div class="option" onclick="selectOption(this, 'q3', 'd')">
+        d) Soluciones neutras
+       </div>
+      </div>
+     </div><button class="btn" onclick="checkAnswers(1)" id="check-btn-1">Verificar Respuestas</button>
+     <div id="feedback-1" class="feedback hidden"></div>
+    </section><!-- Ejercicio 2: Simulador de pH -->
+    <section class="exercise-section" id="exercise-2">
+     <h2 class="section-title">Ejercicio 2: Simulador de pH</h2>
+     <p>Usa el simulador para explorar diferentes valores de pH y observa cómo cambia el color de las antocianinas:</p>
+     <div class="ph-simulator">
+      <div class="ph-slider-container"><input type="range" min="0" max="14" step="0.1" value="7" class="ph-slider" id="ph-slider" oninput="updatePH(this.value)">
+      </div>
+      <div class="ph-display" id="ph-display">
+       pH = 7.0 (Neutro)
+      </div>
+      <div class="color-indicator" id="color-indicator"></div>
+      <p style="text-align: center; margin-top: 1rem;">Mueve el deslizador para cambiar el pH</p>
+     </div>
+     <div class="question">
+      <p class="question-text">Pregunta: Ajusta el pH a 2.0 y observa el color. ¿Qué color muestra el indicador en medio muy ácido?</p>
+      <div class="options">
+       <div class="option" onclick="selectOption(this, 'q4', 'a')">
+        a) Verde
+       </div>
+       <div class="option" onclick="selectOption(this, 'q4', 'b')">
+        b) Rojo
+       </div>
+       <div class="option" onclick="selectOption(this, 'q4', 'c')">
+        c) Azul
+       </div>
+       <div class="option" onclick="selectOption(this, 'q4', 'd')">
+        d) Amarillo
+       </div>
+      </div>
+     </div><button class="btn" onclick="checkAnswers(2)" id="check-btn-2">Verificar Respuesta</button>
+     <div id="feedback-2" class="feedback hidden"></div>
+    </section><!-- Ejercicio 3: Clasificación de Alimentos -->
+    <section class="exercise-section" id="exercise-3">
+     <h2 class="section-title">Ejercicio 3: Clasificación de Alimentos por pH</h2>
+     <p>Arrastra cada alimento a la categoría correcta según su pH:</p>
+     <div class="drag-drop-area">
+      <div class="food-items">
+       <h4>Alimentos:</h4>
+       <div class="food-item" draggable="true" data-food="limon">
+        🍋 Limón
+       </div>
+       <div class="food-item" draggable="true" data-food="agua">
+        💧 Agua Pura
+       </div>
+       <div class="food-item" draggable="true" data-food="bicarbonato">
+        🧂 Bicarbonato
+       </div>
+       <div class="food-item" draggable="true" data-food="vinagre">
+        🍶 Vinagre
+       </div>
+       <div class="food-item" draggable="true" data-food="leche">
+        🥛 Leche
+       </div>
+       <div class="food-item" draggable="true" data-food="clara">
+        🥚 Clara de Huevo
+       </div>
+      </div>
+      <div class="drop-zones">
+       <div class="drop-zone" data-category="acidic">
+        <h4>Ácidos (pH &lt; 7)</h4>
+        <div class="dropped-items" id="acidic-items"></div>
+       </div>
+       <div class="drop-zone" data-category="neutral">
+        <h4>Neutros (pH ≈ 7)</h4>
+        <div class="dropped-items" id="neutral-items"></div>
+       </div>
+       <div class="drop-zone" data-category="basic">
+        <h4>Básicos (pH &gt; 7)</h4>
+        <div class="dropped-items" id="basic-items"></div>
+       </div>
+      </div>
+     </div><button class="btn" onclick="checkDragDrop()" id="check-btn-3">Verificar Clasificación</button>
+     <div id="feedback-3" class="feedback hidden"></div>
+    </section><!-- Resultados Finales -->
+    <section class="score-display" id="final-results" style="display: none;">
+     <h2>¡Ejercicio Completado!</h2>
+     <div class="score-number" id="final-score">
+      0/10
+     </div>
+     <p id="success-message">¡Excelente trabajo! Has completado el ejercicio sobre pH e indicadores.</p><button class="btn btn-success" onclick="resetExercise()">Reiniciar Ejercicio</button>
+    </section>
+   </div>
+  </main>
+  <script>
+        const defaultConfig = {
+            exercise_title: "Ejercicio Interactivo: pH y los Indicadores",
+            instructions: "Completa los siguientes ejercicios para demostrar tu conocimiento sobre el pH, ácidos, bases e indicadores naturales.",
+            success_message: "¡Excelente trabajo! Has completado el ejercicio sobre pH e indicadores.",
+            background_color: "#667eea",
+            surface_color: "#f8f9fa",
+            text_color: "#2c3e50",
+            primary_action_color: "#4facfe",
+            secondary_action_color: "#e74c3c",
+            font_family: "Segoe UI",
+            font_size: 16
+        };
+
+        let currentData = [];
+        let studentAnswers = {};
+        let currentScore = 0;
+        let totalQuestions = 10;
+
+        // Respuestas correctas
+        const correctAnswers = {
+            q1: 'a', // Potencial de Hidrógeno
+            q2: 'c', // Ácida
+            q3: 'b', // Indicadores naturales
+            q4: 'b'  // Rojo
+        };
+
+        // Clasificación correcta de alimentos
+        const foodClassification = {
+            limon: 'acidic',
+            vinagre: 'acidic',
+            agua: 'neutral',
+            leche: 'neutral',
+            bicarbonato: 'basic',
+            clara: 'basic'
+        };
+
+        // Data SDK Handler
+        const dataHandler = {
+            onDataChanged(data) {
+                currentData = data;
+                console.log('Data updated:', data.length, 'records');
+            }
+        };
+
+        // Initialize SDKs
+        async function initializeSDKs() {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error('Failed to initialize data SDK');
+                }
+            }
+
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+        }
+
+        async function onConfigChange(config) {
+            // Update text content
+            document.getElementById('exercise-title').textContent = config.exercise_title || defaultConfig.exercise_title;
+            document.getElementById('instructions').textContent = config.instructions || defaultConfig.instructions;
+            document.getElementById('success-message').textContent = config.success_message || defaultConfig.success_message;
+
+            // Update colors
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryActionColor = config.primary_action_color || defaultConfig.primary_action_color;
+
+            document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, #764ba2 100%)`;
+            
+            const sections = document.querySelectorAll('.exercise-section, .student-info');
+            sections.forEach(section => {
+                section.style.backgroundColor = surfaceColor;
+            });
+
+            const titles = document.querySelectorAll('.section-title, .question-text, label');
+            titles.forEach(title => {
+                title.style.color = textColor;
+            });
+
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                if (!btn.classList.contains('btn-success')) {
+                    btn.style.backgroundColor = primaryActionColor;
+                }
+            });
+
+            // Update fonts
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            const baseFontStack = 'Tahoma, Geneva, Verdana, sans-serif';
+
+            document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+            document.querySelector('.exercise-title').style.fontSize = `${baseSize * 2.2}px`;
+            document.querySelector('.instructions').style.fontSize = `${baseSize * 1.1}px`;
+            document.querySelectorAll('.section-title').forEach(el => {
+                el.style.fontSize = `${baseSize * 1.5}px`;
+            });
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.surface_color || defaultConfig.surface_color,
+                        set: (value) => {
+                            config.surface_color = value;
+                            window.elementSdk.setConfig({ surface_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                        set: (value) => {
+                            config.primary_action_color = value;
+                            window.elementSdk.setConfig({ primary_action_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                        set: (value) => {
+                            config.secondary_action_color = value;
+                            window.elementSdk.setConfig({ secondary_action_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: {
+                    get: () => config.font_family || defaultConfig.font_family,
+                    set: (value) => {
+                        config.font_family = value;
+                        window.elementSdk.setConfig({ font_family: value });
+                    }
+                },
+                fontSizeable: {
+                    get: () => config.font_size || defaultConfig.font_size,
+                    set: (value) => {
+                        config.font_size = value;
+                        window.elementSdk.setConfig({ font_size: value });
+                    }
+                }
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["exercise_title", config.exercise_title || defaultConfig.exercise_title],
+                ["instructions", config.instructions || defaultConfig.instructions],
+                ["success_message", config.success_message || defaultConfig.success_message]
+            ]);
+        }
+
+        // Exercise Functions
+        function startExercise() {
+            const studentName = document.getElementById('student-name').value.trim();
+            if (!studentName) {
+                showToast('Por favor, ingresa tu nombre para comenzar', 'error');
+                return;
+            }
+
+            document.getElementById('exercise-content').classList.remove('hidden');
+            document.getElementById('start-btn').disabled = true;
+            showToast('¡Ejercicio iniciado! Buena suerte.', 'success');
+        }
+
+        function selectOption(element, questionId, answer) {
+            // Remove previous selections
+            const options = element.parentNode.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selection to clicked option
+            element.classList.add('selected');
+            studentAnswers[questionId] = answer;
+        }
+
+        async function checkAnswers(exerciseNumber) {
+            const button = document.getElementById(`check-btn-${exerciseNumber}`);
+            const feedback = document.getElementById(`feedback-${exerciseNumber}`);
+            
+            // Show loading
+            button.innerHTML = '<span class="loading"></span> Verificando...';
+            button.disabled = true;
+
+            let correctCount = 0;
+            let totalQuestions = 0;
+
+            if (exerciseNumber === 1) {
+                // Check multiple choice questions
+                for (let i = 1; i <= 3; i++) {
+                    const questionId = `q${i}`;
+                    totalQuestions++;
+                    
+                    if (studentAnswers[questionId] === correctAnswers[questionId]) {
+                        correctCount++;
+                        markOptionCorrect(questionId, true);
+                    } else {
+                        markOptionCorrect(questionId, false);
+                    }
+
+                    // Save to data SDK
+                    if (window.dataSdk && currentData.length < 999) {
+                        await saveAnswer(questionId, studentAnswers[questionId], correctAnswers[questionId]);
+                    }
+                }
+            } else if (exerciseNumber === 2) {
+                // Check pH simulator question
+                totalQuestions = 1;
+                if (studentAnswers['q4'] === correctAnswers['q4']) {
+                    correctCount = 1;
+                    markOptionCorrect('q4', true);
+                } else {
+                    markOptionCorrect('q4', false);
+                }
+
+                if (window.dataSdk && currentData.length < 999) {
+                    await saveAnswer('q4', studentAnswers['q4'], correctAnswers['q4']);
+                }
+            }
+
+            // Update score
+            currentScore += correctCount;
+
+            // Show feedback
+            if (correctCount === totalQuestions) {
+                feedback.className = 'feedback correct';
+                feedback.textContent = `¡Excelente! ${correctCount}/${totalQuestions} respuestas correctas.`;
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = `${correctCount}/${totalQuestions} respuestas correctas. Revisa las respuestas marcadas en rojo.`;
+            }
+            
+            feedback.classList.remove('hidden');
+            
+            // Mark section as completed
+            document.getElementById(`exercise-${exerciseNumber}`).classList.add('completed');
+
+            // Reset button
+            button.innerHTML = 'Verificado ✓';
+            
+            // Check if all exercises are completed
+            checkCompletion();
+        }
+
+        function markOptionCorrect(questionId, isCorrect) {
+            const questionNumber = questionId.replace('q', '');
+            const questions = document.querySelectorAll('.question');
+            const questionElement = questions[questionNumber - 1];
+            const options = questionElement.querySelectorAll('.option');
+            
+            options.forEach(option => {
+                const optionLetter = option.textContent.charAt(0);
+                if (optionLetter === correctAnswers[questionId]) {
+                    option.classList.add('correct');
+                } else if (option.classList.contains('selected') && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+        }
+
+        async function saveAnswer(questionId, studentAnswer, correctAnswer) {
+            const studentName = document.getElementById('student-name').value;
+            const isCorrect = studentAnswer === correctAnswer;
+            
+            const answerData = {
+                student_name: studentName,
+                exercise_type: 'multiple_choice',
+                question: questionId,
+                student_answer: studentAnswer || 'no_answer',
+                correct_answer: correctAnswer,
+                is_correct: isCorrect,
+                timestamp: new Date().toISOString(),
+                score: isCorrect ? 1 : 0
+            };
+
+            const result = await window.dataSdk.create(answerData);
+            if (!result.isOk) {
+                console.error('Failed to save answer:', result.error);
+            }
+        }
+
+        // pH Simulator Functions
+        function updatePH(value) {
+            const ph = parseFloat(value);
+            const display = document.getElementById('ph-display');
+            const indicator = document.getElementById('color-indicator');
+            
+            let category, color, bgColor;
+            
+            if (ph < 3) {
+                category = 'Muy Ácido';
+                color = '#8B0000';
+                bgColor = '#8B0000';
+            } else if (ph < 7) {
+                category = 'Ácido';
+                color = '#DC143C';
+                bgColor = '#DC143C';
+            } else if (ph === 7) {
+                category = 'Neutro';
+                color = '#8A2BE2';
+                bgColor = '#8A2BE2';
+            } else if (ph < 11) {
+                category = 'Básico';
+                color = '#27ae60';
+                bgColor = '#27ae60';
+            } else {
+                category = 'Muy Básico';
+                color = '#2F4F4F';
+                bgColor = '#2F4F4F';
+            }
+            
+            display.textContent = `pH = ${ph.toFixed(1)} (${category})`;
+            display.style.backgroundColor = bgColor;
+            indicator.style.backgroundColor = color;
+        }
+
+        // Drag and Drop Functions
+        function initializeDragDrop() {
+            const foodItems = document.querySelectorAll('.food-item');
+            const dropZones = document.querySelectorAll('.drop-zone');
+
+            foodItems.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragenter', handleDragEnter);
+                zone.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.food);
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            e.target.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.target.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            
+            const foodType = e.dataTransfer.getData('text/plain');
+            const dropZone = e.target.closest('.drop-zone');
+            const category = dropZone.dataset.category;
+            
+            // Find the food item and move it
+            const foodItem = document.querySelector(`[data-food="${foodType}"]`);
+            const droppedItems = dropZone.querySelector('.dropped-items');
+            
+            if (foodItem && droppedItems) {
+                droppedItems.appendChild(foodItem);
+                foodItem.style.margin = '0.25rem';
+                foodItem.style.fontSize = '0.9rem';
+            }
+        }
+
+        async function checkDragDrop() {
+            const button = document.getElementById('check-btn-3');
+            const feedback = document.getElementById('feedback-3');
+            
+            button.innerHTML = '<span class="loading"></span> Verificando...';
+            button.disabled = true;
+
+            let correctCount = 0;
+            const totalFoods = Object.keys(foodClassification).length;
+
+            // Check each food placement
+            Object.keys(foodClassification).forEach(async (food) => {
+                const foodElement = document.querySelector(`[data-food="${food}"]`);
+                const dropZone = foodElement.closest('.drop-zone');
+                
+                if (dropZone && dropZone.dataset.category === foodClassification[food]) {
+                    correctCount++;
+                    foodElement.style.borderColor = '#27ae60';
+                } else {
+                    foodElement.style.borderColor = '#e74c3c';
+                }
+
+                // Save drag-drop result
+                if (window.dataSdk && currentData.length < 999) {
+                    const studentName = document.getElementById('student-name').value;
+                    const isCorrect = dropZone && dropZone.dataset.category === foodClassification[food];
+                    
+                    const dragDropData = {
+                        student_name: studentName,
+                        exercise_type: 'drag_drop',
+                        question: `food_${food}`,
+                        student_answer: dropZone ? dropZone.dataset.category : 'not_placed',
+                        correct_answer: foodClassification[food],
+                        is_correct: isCorrect,
+                        timestamp: new Date().toISOString(),
+                        score: isCorrect ? 1 : 0
+                    };
+
+                    const result = await window.dataSdk.create(dragDropData);
+                    if (!result.isOk) {
+                        console.error('Failed to save drag-drop result:', result.error);
+                    }
+                }
+            });
+
+            // Update score
+            currentScore += correctCount;
+
+            // Show feedback
+            if (correctCount === totalFoods) {
+                feedback.className = 'feedback correct';
+                feedback.textContent = `¡Perfecto! ${correctCount}/${totalFoods} alimentos clasificados correctamente.`;
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = `${correctCount}/${totalFoods} alimentos clasificados correctamente. Los elementos con borde rojo están mal ubicados.`;
+            }
+            
+            feedback.classList.remove('hidden');
+            document.getElementById('exercise-3').classList.add('completed');
+            
+            button.innerHTML = 'Verificado ✓';
+            checkCompletion();
+        }
+
+        function checkCompletion() {
+            const completedSections = document.querySelectorAll('.exercise-section.completed').length;
+            if (completedSections === 3) {
+                showFinalResults();
+            }
+        }
+
+        function showFinalResults() {
+            const finalResults = document.getElementById('final-results');
+            const scoreDisplay = document.getElementById('final-score');
+            
+            scoreDisplay.textContent = `${currentScore}/${totalQuestions}`;
+            finalResults.style.display = 'block';
+            
+            // Scroll to results
+            finalResults.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetExercise() {
+            // Reset all variables
+            studentAnswers = {};
+            currentScore = 0;
+            
+            // Reset UI
+            document.getElementById('exercise-content').classList.add('hidden');
+            document.getElementById('final-results').style.display = 'none';
+            document.getElementById('student-name').value = '';
+            document.getElementById('start-btn').disabled = false;
+            
+            // Reset all sections
+            document.querySelectorAll('.exercise-section').forEach(section => {
+                section.classList.remove('completed');
+            });
+            
+            // Reset options
+            document.querySelectorAll('.option').forEach(option => {
+                option.className = 'option';
+            });
+            
+            // Reset feedback
+            document.querySelectorAll('.feedback').forEach(feedback => {
+                feedback.classList.add('hidden');
+            });
+            
+            // Reset buttons
+            document.querySelectorAll('[id^="check-btn-"]').forEach(btn => {
+                btn.disabled = false;
+                btn.innerHTML = btn.id.includes('1') ? 'Verificar Respuestas' : 
+                               btn.id.includes('2') ? 'Verificar Respuesta' : 'Verificar Clasificación';
+            });
+            
+            // Reset drag and drop
+            const foodItems = document.querySelectorAll('.food-item');
+            const originalContainer = document.querySelector('.food-items');
+            foodItems.forEach(item => {
+                originalContainer.appendChild(item);
+                item.style.margin = '0.5rem 0';
+                item.style.fontSize = '';
+                item.style.borderColor = '';
+            });
+            
+            // Reset pH slider
+            document.getElementById('ph-slider').value = 7;
+            updatePH(7);
+            
+            showToast('Ejercicio reiniciado. ¡Puedes intentarlo de nuevo!', 'success');
+        }
+
+        function showToast(message, type) {
+            // Simple toast notification
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 2rem;
+                border-radius: 8px;
+                color: white;
+                font-weight: 600;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                background: ${type === 'success' ? '#27ae60' : '#e74c3c'};
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Initialize everything when page loads
+        window.addEventListener('load', function() {
+            initializeSDKs();
+            initializeDragDrop();
+            updatePH(7); // Initialize pH display
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'998cec3e713b68e0',t:'MTc2MjE4MzkzMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
